@@ -51,6 +51,10 @@ async function getListings(req: Request, res: Response) {
   await respondWithPage(res, listQuerySchema.parse(req.query), LIVE, "Listings");
 }
 
+async function getStats(_req: Request, res: Response) {
+  sendResponse(res, { message: "Marketplace numbers", data: await listingModel.stats() });
+}
+
 async function getMyListings(req: Request, res: Response) {
   const query = listQuerySchema.parse(req.query);
   await respondWithPage(res, query, { sellerId: toObjectId(req.user!.id)!, ...(query.status ? { status: query.status } : {}) }, "Your listings");
@@ -175,4 +179,4 @@ async function featureListing(req: Request, res: Response) {
   sendResponse(res, { message: req.body.isFeatured ? "Listing featured" : "Listing no longer featured", data });
 }
 
-export const listingController = { getListings, getMyListings, getAllForAdmin, getListing, createListing, updateListing, deleteListing, reviewListing, featureListing };
+export const listingController = { getStats, getListings, getMyListings, getAllForAdmin, getListing, createListing, updateListing, deleteListing, reviewListing, featureListing };

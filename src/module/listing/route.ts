@@ -9,6 +9,7 @@ import { featureSchema, listingSchema, listingUpdateSchema, reviewListingSchema 
 const router = Router();
 
 router.get("/", listingController.getListings);
+router.get("/stats", listingController.getStats);
 router.get("/mine", verifyToken, verifySeller, listingController.getMyListings);
 router.get("/admin/all", verifyToken, verifyAdmin, listingController.getAllForAdmin);
 router.get("/:id", optionalUser, listingController.getListing);

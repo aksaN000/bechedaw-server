@@ -9,7 +9,7 @@ function listWithCounts(onlyActive: boolean) {
   return categories()
     .aggregate([
       { $match: onlyActive ? { isActive: true } : {} },
-      { $lookup: { from: "listings", let: { id: "$_id" }, pipeline: [{ $match: { $expr: { $eq: ["$categoryId", "$$id"] }, status: { $in: ["approved", "active"] } } }, { $count: "n" }], as: "live" } },
+      { $lookup: { from: "listings", let: { id: "$_id" }, pipeline: [{ $match: { $expr: { $eq: ["$categoryId", "$$id"] }, status: { $in: ["approved", "active"] }, sellerBanned: { $ne: true } } }, { $count: "n" }], as: "live" } },
       { $project: { name: 1, slug: 1, description: 1, image: 1, isActive: 1, createdAt: 1, listingCount: { $ifNull: [{ $first: "$live.n" }, 0] } } },
       { $sort: { listingCount: -1, name: 1 } },
     ])

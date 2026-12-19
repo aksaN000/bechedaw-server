@@ -24,10 +24,15 @@ const addView = (id: ObjectId) => listings().updateOne({ _id: id }, { $inc: { vi
 
 const related = (listing: ListingDoc) => listings().find({ ...LIVE, categoryId: listing.categoryId, _id: { $ne: listing._id } }).sort({ views: -1 }).limit(4).toArray();
 
+async function stats() {
+  const [live, sellers] = await Promise.all([listings().countDocuments(LIVE), getDB().collection<UserDoc>("users").countDocuments({ role: "seller", sellerStatus: "approved", isBanned: { $ne: true }, sellerSuspended: { $ne: true } })]);
+  return { live, sellers };
+}
+
 const findCategoryBySlug = (slug: string) => getDB().collection<CategoryDoc>("categories").findOne({ slug });
 const findActiveCategory = (id: ObjectId) => getDB().collection<CategoryDoc>("categories").findOne({ _id: id, isActive: true });
 const findSeller = (id: ObjectId) => getDB().collection<UserDoc>("users").findOne({ _id: id });
 const openCheckout = (listingId: ObjectId) => getDB().collection<OrderDoc>("orders").countDocuments({ listingId, status: "pending", holdUntil: { $gt: new Date() } }, { limit: 1 });
 const savers = (listingId: ObjectId) => getDB().collection<UserDoc>("users").find({ wishlist: listingId }, { projection: { _id: 1 } }).toArray();
 
-export const listingModel = { findMany, findById, insert, update, remove, addView, related, findCategoryBySlug, findActiveCategory, findSeller, openCheckout, savers };
+export const listingModel = { stats, findMany, findById, insert, update, remove, addView, related, findCategoryBySlug, findActiveCategory, findSeller, openCheckout, savers };
