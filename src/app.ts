@@ -4,6 +4,8 @@ import { clientOrigins } from "./config/env.js";
 import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
+import { categoryRoutes } from "./module/category/route.js";
+import { notificationRoutes } from "./module/notification/route.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -23,6 +25,8 @@ app.get("/", (_req, res) => {
 });
 
 app.use(databaseMiddleware);
+app.use("/categories", categoryRoutes);
+app.use("/notifications", notificationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
