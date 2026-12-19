@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { ObjectId } from "mongodb";
 import { closeDB, connectDB } from "../config/db.js";
 import type { CategoryDoc, Condition, ListingDoc, OrderDoc, OrderEvent, PaymentDoc, ReviewDoc, SellerApplicationDoc, UserDoc } from "../types/index.js";
-import { BUYERS, CATEGORIES, CLOSERS, DEMO_EMAILS, ITEM_FACTS, LOCATIONS, NOTES, OPENERS, PENDING_SELLERS, PRICE_RANGE, REJECTED_SELLER, REVIEW_TEXT, SELLERS } from "./data.js";
+import { BUYERS, CATEGORIES, CLOSERS, DEMO_EMAILS, ITEM_FACTS, KEEP_LIVE, LOCATIONS, NOTES, OPENERS, PENDING_SELLERS, PRICE_RANGE, REJECTED_SELLER, REVIEW_TEXT, SELLERS } from "./data.js";
 
 type Photo = { category: string; title: string; image: string; sourcePage: string; license: string; author: string };
 
@@ -188,7 +188,8 @@ async function main() {
     };
   });
 
-  const order = [...listings].sort(() => random() - 0.5);
+  const shuffled = [...listings].sort(() => random() - 0.5);
+  const order = [...shuffled.filter((listing) => !KEEP_LIVE.includes(listing.title)), ...shuffled.filter((listing) => KEEP_LIVE.includes(listing.title))];
   const sold = order.slice(0, 16);
   order.slice(16, 22).forEach((listing) => Object.assign(listing, { status: "pending", views: 0, createdAt: daysAgo(between(0, 3)), updatedAt: daysAgo(0) }));
   order.slice(22, 24).forEach((listing) => Object.assign(listing, { status: "rejected", views: 0, rejectionReason: "The photo does not show the item clearly. Please add a closer, brighter photo." }));
@@ -198,7 +199,7 @@ async function main() {
   });
   sold.forEach((listing) => (listing.status = "sold"));
 
-  const demoListings = listings.filter((listing) => demoSeller && listing.sellerId.equals(demoSeller._id));
+  const demoListings = listings.filter((listing) => demoSeller && listing.sellerId.equals(demoSeller._id) && !KEEP_LIVE.includes(listing.title));
   const demoOpen = demoListings.filter((listing) => listing.status === "approved");
   if (demoOpen[0]) Object.assign(demoOpen[0], { status: "pending", views: 0 });
   if (demoOpen[1]) demoOpen[1].isFeatured = true;

@@ -166,3 +166,16 @@ export const ITEM_FACTS: Record<string, [number, Condition]> = {
   "50cc scooter, runs well": [55000, "used"],
   "Vintage Lambretta 125 scooter, restored": [160000, "refurbished"],
 };
+
+export const KEEP_LIVE = [
+  "iPhone 7 rose gold, 32 GB",
+  "Samsung Galaxy S6, gold, 32 GB",
+  "Lenovo ThinkPad T410, Core i5, good battery",
+  "ASUS VivoBook X556UQ, 8 GB RAM, 1 TB HDD",
+  "Sony WH-CH510 wireless headphones",
+  "White bookshelf, 5 shelves, easy to move",
+  "Office chair with armrests, adjustable height",
+  "Walden acoustic guitar with stand",
+  "Kids bicycle with training wheels",
+  "Electric rice cooker with steamer tray",
+];
