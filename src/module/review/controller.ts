@@ -70,7 +70,7 @@ async function removeReview(req: Request, res: Response) {
   if (!id) throw new AppError(400, "Invalid review id");
   const data = await reviewModel.remove(id, req.body.reason);
   if (!data) throw new AppError(404, "This review could not be found or was already removed");
-  await notificationModel.notify(data.reviewerId, "review_removed", `Your review of "${data.listing.title}" was removed: ${req.body.reason}`, "/dashboard/user/reviews");
+  await notificationModel.notify(data.reviewerId, "review_removed", `Your review of "${data.listing.title}" was removed: ${req.body.reason}`, "/dashboard");
   sendResponse(res, { message: "Review removed", data });
 }
 

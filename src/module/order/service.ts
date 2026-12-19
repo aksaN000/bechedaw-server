@@ -6,7 +6,7 @@ import { notificationModel } from "../notification/model.js";
 import { paymentModel } from "../payment/model.js";
 import { orderModel } from "./model.js";
 
-const orderLink = (order: OrderDoc, side: "buyer" | "seller") => (side === "buyer" ? `/dashboard/user/orders/${String(order._id)}` : `/dashboard/seller/orders/${String(order._id)}`);
+const orderLink = (order: OrderDoc, side: "buyer" | "seller") => (side === "buyer" ? `/dashboard/orders/${String(order._id)}` : `/dashboard/seller/sales/${String(order._id)}`);
 
 export async function expireSession(sessionId?: string | null) {
   if (!sessionId || sessionId.startsWith("seed_")) return;
