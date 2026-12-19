@@ -116,6 +116,8 @@ export type ReviewDoc = {
   listing: { title: string; image: string };
   rating: number;
   comment: string;
+  removed?: boolean;
+  removedReason?: string | null;
   seed?: boolean;
   createdAt: Date;
 };

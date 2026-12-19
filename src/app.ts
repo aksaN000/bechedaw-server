@@ -9,6 +9,7 @@ import { listingRoutes } from "./module/listing/route.js";
 import { notificationRoutes } from "./module/notification/route.js";
 import { orderRoutes } from "./module/order/route.js";
 import { paymentRoutes } from "./module/payment/route.js";
+import { reviewRoutes } from "./module/review/route.js";
 import { applicationRoutes } from "./module/sellerApplication/route.js";
 import { userRoutes } from "./module/user/route.js";
 
@@ -35,6 +36,7 @@ app.use("/listings", listingRoutes);
 app.use("/notifications", notificationRoutes);
 app.use("/orders", orderRoutes);
 app.use("/payments", paymentRoutes);
+app.use("/reviews", reviewRoutes);
 app.use("/users", userRoutes);
 app.use("/seller-applications", applicationRoutes);
 

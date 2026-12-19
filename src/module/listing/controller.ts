@@ -7,6 +7,7 @@ import { toObjectId } from "../../utils/objectId.js";
 import { pageMeta } from "../../utils/paging.js";
 import { sendResponse } from "../../utils/sendResponse.js";
 import { notificationModel } from "../notification/model.js";
+import { reviewModel } from "../review/model.js";
 import { LIVE, listingModel } from "./model.js";
 import { type ListQuery, listQuerySchema } from "./validation.js";
 
@@ -68,12 +69,12 @@ async function getListing(req: Request, res: Response) {
   const visible = listing && !listing.sellerBanned && ["approved", "active", "sold"].includes(listing.status);
   if (!listing || (!visible && !mine)) throw new AppError(404, "This listing could not be found");
   if (!mine) await listingModel.addView(id);
-  const seller = await listingModel.findSeller(listing.sellerId);
+  const [seller, score] = await Promise.all([listingModel.findSeller(listing.sellerId), reviewModel.sellerScore(listing.sellerId)]);
   sendResponse(res, {
     message: "Listing",
     data: {
       ...listing,
-      sellerInfo: seller ? { _id: String(seller._id), name: seller.name, businessName: seller.businessName ?? null, image: seller.profileImage ?? null, memberSince: seller.createdAt } : null,
+      sellerInfo: seller ? { _id: String(seller._id), name: seller.name, businessName: seller.businessName ?? null, image: seller.profileImage ?? null, memberSince: seller.createdAt, rating: score.average, reviews: score.count } : null,
       related: await listingModel.related(listing),
     },
   });
