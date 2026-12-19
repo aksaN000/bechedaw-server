@@ -17,7 +17,7 @@ async function ai() {
   if (!process.env.GEMINI_API_KEY) throw new AppError(503, "The assistant is not set up yet. Please try again later.");
   if (!client) {
     const { GoogleGenAI: Client } = await import("@google/genai");
-    client = new Client({ apiKey: env.geminiKey(), httpOptions: { timeout: 40_000 } });
+    client = new Client({ apiKey: env.geminiKey(), apiVersion: "v1beta", httpOptions: { timeout: 40_000 } });
   }
   return client;
 }
