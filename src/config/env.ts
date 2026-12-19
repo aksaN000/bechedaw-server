@@ -9,7 +9,7 @@ export const env = {
   stripeKey: () => required("STRIPE_SECRET_KEY"),
   stripeWebhookSecret: () => process.env.STRIPE_WEBHOOK_SECRET ?? "",
   geminiKey: () => required("GEMINI_API_KEY"),
-  geminiModel: () => process.env.GEMINI_MODEL ?? "gemini-flash-latest",
+  geminiModel: () => process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest",
 };
 
 export const clientOrigins = () => [env.clientUrl()];

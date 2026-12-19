@@ -5,6 +5,7 @@ import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { analyticsRoutes } from "./module/analytics/route.js";
+import { assistantRoutes } from "./module/assistant/route.js";
 import { categoryRoutes } from "./module/category/route.js";
 import { listingRoutes } from "./module/listing/route.js";
 import { notificationRoutes } from "./module/notification/route.js";
@@ -33,6 +34,7 @@ app.get("/", (_req, res) => {
 
 app.use(databaseMiddleware);
 app.use("/analytics", analyticsRoutes);
+app.use("/assistant", assistantRoutes);
 app.use("/categories", categoryRoutes);
 app.use("/listings", listingRoutes);
 app.use("/notifications", notificationRoutes);
