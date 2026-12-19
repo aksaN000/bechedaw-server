@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { ObjectId } from "mongodb";
 import { closeDB, connectDB } from "../config/db.js";
 import type { CategoryDoc, Condition, ListingDoc, OrderDoc, OrderEvent, PaymentDoc, ReviewDoc, SellerApplicationDoc, UserDoc } from "../types/index.js";
-import { BUYERS, CATEGORIES, CLOSERS, DEMO_EMAILS, LOCATIONS, NOTES, OPENERS, PENDING_SELLERS, PRICE_RANGE, REJECTED_SELLER, REVIEW_TEXT, SELLERS } from "./data.js";
+import { BUYERS, CATEGORIES, CLOSERS, DEMO_EMAILS, ITEM_FACTS, LOCATIONS, NOTES, OPENERS, PENDING_SELLERS, PRICE_RANGE, REJECTED_SELLER, REVIEW_TEXT, SELLERS } from "./data.js";
 
 type Photo = { category: string; title: string; image: string; sourcePage: string; license: string; author: string };
 
@@ -156,7 +156,8 @@ async function main() {
 
   const products = photos.filter((photo) => photo.category !== "scene");
   const listings: ListingDoc[] = products.map((photo, index) => {
-    const condition = pick(conditions);
+    const facts = ITEM_FACTS[photo.title];
+    const condition = facts?.[1] ?? pick(conditions);
     const ownerIndex = demoSeller && index % 7 === 3 ? -1 : random() < 0.75 ? homeFor[photo.category] : between(0, shopOwners.length - 1);
     const owner = ownerIndex === -1 ? demoSeller! : shopOwners[ownerIndex];
     const category = categoryOf(photo.category);
@@ -166,7 +167,7 @@ async function main() {
       title: photo.title,
       description: describe(photo, condition),
       images: [photo.image],
-      price: priceFor(photo.category, condition),
+      price: facts?.[0] ?? priceFor(photo.category, condition),
       categoryId: category._id,
       category: { name: category.name, slug: category.slug },
       condition,
