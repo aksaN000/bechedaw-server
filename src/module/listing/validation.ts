@@ -7,7 +7,7 @@ export const listingSchema = z.object({
   title: z.string({ error: "Give the listing a title" }).trim().min(5, "The title needs at least 5 characters").max(80, "Keep the title under 80 characters"),
   description: z.string({ error: "Describe the item" }).trim().min(20, "Describe the item in at least 20 characters").max(2000),
   images: z.array(z.url({ error: "Each image must be an uploaded photo" })).min(1, "Add at least one photo").max(6, "You can add up to 6 photos"),
-  price: z.number({ error: "Enter a price" }).int("Use a whole number of taka").min(10, "The price must be at least 10 taka").max(10_000_000, "The price is too high"),
+  price: z.number({ error: "Enter a price" }).int("Use a whole number of taka").min(100, "The price must be at least 100 taka").max(10_000_000, "The price is too high"),
   categoryId: objectId,
   condition: z.enum(CONDITIONS, { error: "Choose the condition" }),
   location: z.string({ error: "Say where the item is" }).trim().min(2, "Say where the item is").max(60),
