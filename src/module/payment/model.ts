@@ -19,7 +19,17 @@ const markRefunded = (id: ObjectId, refundId: string | null) => payments().updat
 
 async function findMany(filter: Filter<PaymentDoc>, skip: number, limit: number) {
   const [items, total, sums] = await Promise.all([
-    payments().find(filter, { projection: { gatewayResponse: 0 } }).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    payments()
+      .aggregate([
+        { $match: filter },
+        { $sort: { createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        { $lookup: { from: "orders", localField: "orderId", foreignField: "_id", as: "order" } },
+        { $set: { buyer: { $first: "$order.buyer.name" }, seller: { $ifNull: [{ $first: "$order.seller.businessName" }, { $first: "$order.seller.name" }] } } },
+        { $project: { gatewayResponse: 0, order: 0 } },
+      ])
+      .toArray(),
     payments().countDocuments(filter),
     payments()
       .aggregate<{ _id: string; amount: number }>([{ $match: filter }, { $group: { _id: "$status", amount: { $sum: "$amount" } } }])
