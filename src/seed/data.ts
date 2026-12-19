@@ -73,7 +73,7 @@ export const NOTES: Record<string, string[]> = {
   furniture: ["Solid and steady, no wobble.", "Wood is in good shape with no termite damage.", "Easy to take apart for moving."],
   vehicles: ["Brakes and chain were serviced recently.", "Tyres have plenty of tread left.", "Papers are up to date."],
   books: ["No highlighting or torn pages.", "Clean copy with a few notes in pencil.", "Spine is intact and pages are clean."],
-  fashion: ["No stains or tears.", "Original stitching, nothing altered.", "Stored in a cover, smells fresh."],
+  fashion: ["No damage beyond what the photos show.", "Kept clean and stored carefully.", "From a smoke-free home."],
   "home-appliances": ["Runs quietly and heats up properly.", "All settings work.", "Cleaned and ready to use."],
   sports: ["Good grip and balance.", "Used for one season only.", "No cracks or splits."],
   music: ["Stays in tune well.", "Strings were changed recently.", "Sound is clear with no buzzing."],
