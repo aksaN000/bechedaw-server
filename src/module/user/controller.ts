@@ -60,6 +60,23 @@ async function setBan(req: Request, res: Response) {
   sendResponse(res, { message: req.body.isBanned ? "The account is banned and its listings are hidden" : "The account is active again", data: user });
 }
 
+async function setSuspended(req: Request, res: Response) {
+  const id = toObjectId(req.params.id);
+  if (!id) throw new AppError(400, "Invalid user id");
+  const target = await userModel.findById(id);
+  if (!target || target.role !== "seller" || target.sellerStatus !== "approved") throw new AppError(409, "Only approved sellers can be suspended");
+  const { suspended, reason } = req.body;
+  const user = await userModel.update(id, { sellerSuspended: suspended, suspendReason: suspended ? reason : null });
+  if (user) await userModel.syncSeller(user);
+  await notificationModel.notify(
+    id,
+    suspended ? "shop_suspended" : "shop_restored",
+    suspended ? `Your shop is suspended and your listings are hidden: ${reason}. You can still ship orders that were already paid.` : "Your shop is open again and your listings are back on Bechedaw.",
+    "/dashboard/seller",
+  );
+  sendResponse(res, { message: suspended ? "The shop is suspended and its listings are hidden" : "The shop is open again", data: user });
+}
+
 async function promote(req: Request, res: Response) {
   const id = toObjectId(req.params.id);
   if (!id) throw new AppError(400, "Invalid user id");
@@ -97,4 +114,4 @@ async function removeWishlist(req: Request, res: Response) {
   sendResponse(res, { message: "Removed from your wishlist" });
 }
 
-export const userController = { getMe, updateMe, getUsers, getUser, setBan, promote, getWishlist, getWishlistIds, addWishlist, removeWishlist };
+export const userController = { setSuspended, getMe, updateMe, getUsers, getUser, setBan, promote, getWishlist, getWishlistIds, addWishlist, removeWishlist };

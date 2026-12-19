@@ -5,7 +5,7 @@ export type Role = (typeof ROLES)[number];
 export const SELLER_STATUSES = ["pending", "approved", "rejected"] as const;
 export type SellerStatus = (typeof SELLER_STATUSES)[number];
 
-export type AuthUser = { id: string; name: string; email: string; role: Role; sellerStatus: SellerStatus | null };
+export type AuthUser = { id: string; name: string; email: string; role: Role; sellerStatus: SellerStatus | null; suspended: boolean };
 
 export type UserDoc = {
   _id: ObjectId;
@@ -19,6 +19,8 @@ export type UserDoc = {
   businessName?: string | null;
   businessDescription?: string | null;
   isBanned?: boolean;
+  sellerSuspended?: boolean;
+  suspendReason?: string | null;
   wishlist?: ObjectId[];
   seed?: boolean;
   createdAt: Date;

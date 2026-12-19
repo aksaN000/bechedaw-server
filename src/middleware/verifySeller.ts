@@ -11,3 +11,11 @@ export function verifySeller(req: Request, res: Response, next: NextFunction) {
   }
   next();
 }
+
+export function verifyShopOpen(req: Request, res: Response, next: NextFunction) {
+  if (req.user?.suspended) {
+    res.status(403).json({ success: false, message: "Your shop is suspended, so listings cannot be added or changed. Contact us to reopen it." });
+    return;
+  }
+  next();
+}

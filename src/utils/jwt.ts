@@ -21,5 +21,5 @@ export async function userFromToken(token: string | null): Promise<AuthUser> {
   const user = await getDB().collection<UserDoc>("users").findOne({ _id: new ObjectId(subject) });
   if (!user) throw new AppError(401, "Please log in to continue");
   if (user.isBanned) throw new AppError(403, "Your account is suspended. Contact us if you think this is a mistake.");
-  return { id: String(user._id), name: user.name, email: user.email, role: user.role ?? "user", sellerStatus: user.sellerStatus ?? null };
+  return { id: String(user._id), name: user.name, email: user.email, role: user.role ?? "user", sellerStatus: user.sellerStatus ?? null, suspended: Boolean(user.sellerSuspended) };
 }

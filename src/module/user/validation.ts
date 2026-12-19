@@ -24,3 +24,7 @@ export const userListSchema = z.object({
 });
 
 export const banSchema = z.object({ isBanned: z.boolean({ error: "Say whether the account is banned" }) });
+
+export const suspendSchema = z
+  .object({ suspended: z.boolean({ error: "Say whether the shop is suspended" }), reason: z.string().trim().max(200).optional() })
+  .refine((value) => !value.suspended || (value.reason?.length ?? 0) >= 5, { message: "Give the seller a reason of at least 5 characters", path: ["reason"] });

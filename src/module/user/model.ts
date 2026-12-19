@@ -10,7 +10,7 @@ const findById = (id: ObjectId) => users().findOne({ _id: id });
 const update = (id: ObjectId, set: Partial<UserDoc>) => users().findOneAndUpdate({ _id: id }, { $set: { ...set, updatedAt: new Date() } }, { returnDocument: "after" });
 
 function syncSeller(user: UserDoc) {
-  return listings().updateMany({ sellerId: user._id }, { $set: { seller: { name: user.name, businessName: user.businessName ?? null, image: user.profileImage ?? null }, sellerBanned: Boolean(user.isBanned) } });
+  return listings().updateMany({ sellerId: user._id }, { $set: { seller: { name: user.name, businessName: user.businessName ?? null, image: user.profileImage ?? null }, sellerBanned: Boolean(user.isBanned || user.sellerSuspended) } });
 }
 
 async function findMany(filter: Filter<UserDoc>, skip: number, limit: number) {
