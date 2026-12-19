@@ -144,8 +144,8 @@ async function main() {
     applications.push({ _id: new ObjectId(), userId: demo.pending._id, applicant: { name: demo.pending.name, email: demo.pending.email }, businessName: "Second Shelf", businessDescription: "Good used books and board games from my own collection and friends'.", nidOrDocument: "NID 1996 3021 8840", status: "pending", rejectionReason: null, reviewedBy: null, reviewedAt: null, seed: true, createdAt: daysAgo(2) });
   }
   if (demo.seller) {
-    await c<UserDoc>("users").updateOne({ _id: demo.seller._id }, { $set: { role: "seller", sellerStatus: "approved", sellerSuspended: false, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of electronics and home goods, all tested before listing." } });
-    applications.push({ _id: new ObjectId(), userId: demo.seller._id, applicant: { name: demo.seller.name, email: demo.seller.email }, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of electronics and home goods, all tested before listing.", nidOrDocument: "NID 1993 5512 0937", status: "approved", rejectionReason: null, reviewedBy: admin?._id ?? null, reviewedAt: daysAgo(118), seed: true, createdAt: daysAgo(120) });
+    await c<UserDoc>("users").updateOne({ _id: demo.seller._id }, { $set: { role: "seller", sellerStatus: "approved", sellerSuspended: false, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing." } });
+    applications.push({ _id: new ObjectId(), userId: demo.seller._id, applicant: { name: demo.seller.name, email: demo.seller.email }, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing.", nidOrDocument: "NID 1993 5512 0937", status: "approved", rejectionReason: null, reviewedBy: admin?._id ?? null, reviewedAt: daysAgo(118), seed: true, createdAt: daysAgo(120) });
   }
   await c<SellerApplicationDoc>("sellerApplications").insertMany(applications);
 
@@ -158,7 +158,7 @@ async function main() {
   const listings: ListingDoc[] = products.map((photo, index) => {
     const facts = ITEM_FACTS[photo.title];
     const condition = facts?.[1] ?? pick(conditions);
-    const ownerIndex = demoSeller && index % 7 === 3 ? -1 : random() < 0.75 ? homeFor[photo.category] : between(0, shopOwners.length - 1);
+    const ownerIndex = demoSeller && index % 7 === 3 && !["vehicles", "music"].includes(photo.category) ? -1 : homeFor[photo.category];
     const owner = ownerIndex === -1 ? demoSeller! : shopOwners[ownerIndex];
     const category = categoryOf(photo.category);
     const created = daysAgo(between(3, 175));
