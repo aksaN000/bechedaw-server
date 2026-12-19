@@ -46,6 +46,7 @@ export type ListingDoc = {
   location: string;
   sellerId: ObjectId;
   seller: SellerSnapshot;
+  sellerBanned?: boolean;
   status: ListingStatus;
   rejectionReason?: string | null;
   isFeatured: boolean;
