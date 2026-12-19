@@ -6,6 +6,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { categoryRoutes } from "./module/category/route.js";
 import { notificationRoutes } from "./module/notification/route.js";
+import { applicationRoutes } from "./module/sellerApplication/route.js";
 import { userRoutes } from "./module/user/route.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.use(databaseMiddleware);
 app.use("/categories", categoryRoutes);
 app.use("/notifications", notificationRoutes);
 app.use("/users", userRoutes);
+app.use("/seller-applications", applicationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
