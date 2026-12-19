@@ -52,6 +52,8 @@ export type ListingDoc = {
   isFeatured: boolean;
   views: number;
   previousPrice?: number | null;
+  heldBy?: ObjectId | null;
+  holdUntil?: Date | null;
   seed?: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -80,6 +82,7 @@ export type OrderDoc = {
   checkoutSessionId?: string | null;
   holdUntil?: Date | null;
   reviewed?: boolean;
+  cancelReason?: string | null;
   timeline: OrderEvent[];
   seed?: boolean;
   createdAt: Date;
@@ -89,10 +92,15 @@ export type OrderDoc = {
 export type PaymentDoc = {
   _id: ObjectId;
   orderId: ObjectId;
+  buyerId: ObjectId;
+  sellerId: ObjectId;
+  listingTitle: string;
   transactionId: string;
   amount: number;
   method: string;
   status: "pending" | "paid" | "failed" | "refunded";
+  refundId?: string | null;
+  refundedAt?: Date | null;
   gatewayResponse: Record<string, unknown>;
   seed?: boolean;
   createdAt: Date;
