@@ -7,6 +7,7 @@ import { toObjectId } from "../../utils/objectId.js";
 import { pageMeta } from "../../utils/paging.js";
 import { sendResponse } from "../../utils/sendResponse.js";
 import { notificationModel } from "../notification/model.js";
+import { reviewModel } from "../review/model.js";
 import { userModel } from "./model.js";
 import { userListSchema } from "./validation.js";
 
@@ -89,6 +90,17 @@ async function promote(req: Request, res: Response) {
   sendResponse(res, { message: `${target.name} is now a seller`, data: user });
 }
 
+async function getSellerProfile(req: Request, res: Response) {
+  const id = toObjectId(req.params.id);
+  const seller = id ? await userModel.findById(id) : null;
+  if (!seller || seller.role !== "seller" || seller.sellerStatus !== "approved" || seller.isBanned || seller.sellerSuspended) throw new AppError(404, "This shop could not be found");
+  const [score, stats] = await Promise.all([reviewModel.sellerScore(seller._id), userModel.sellerStats(seller._id)]);
+  sendResponse(res, {
+    message: "Seller",
+    data: { _id: String(seller._id), name: seller.name, businessName: seller.businessName ?? null, businessDescription: seller.businessDescription ?? null, image: seller.profileImage ?? null, memberSince: seller.createdAt, rating: score, ...stats },
+  });
+}
+
 async function getWishlist(req: Request, res: Response) {
   const ids = await userModel.wishlistIds(toObjectId(req.user!.id)!);
   const found = await userModel.wishlistListings(ids);
@@ -114,4 +126,4 @@ async function removeWishlist(req: Request, res: Response) {
   sendResponse(res, { message: "Removed from your wishlist" });
 }
 
-export const userController = { setSuspended, getMe, updateMe, getUsers, getUser, setBan, promote, getWishlist, getWishlistIds, addWishlist, removeWishlist };
+export const userController = { getSellerProfile, setSuspended, getMe, updateMe, getUsers, getUser, setBan, promote, getWishlist, getWishlistIds, addWishlist, removeWishlist };

@@ -7,6 +7,7 @@ import { banSchema, profileSchema, suspendSchema } from "./validation.js";
 
 const router = Router();
 
+router.get("/sellers/:id", userController.getSellerProfile);
 router.get("/me", verifyToken, userController.getMe);
 router.patch("/me", verifyToken, validateRequest(profileSchema), userController.updateMe);
 router.get("/me/wishlist", verifyToken, userController.getWishlist);

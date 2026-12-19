@@ -32,4 +32,12 @@ const addToWishlist = (id: ObjectId, listingId: ObjectId) => users().updateOne({
 const removeFromWishlist = (id: ObjectId, listingId: ObjectId) => users().updateOne({ _id: id }, { $pull: { wishlist: listingId } });
 const wishlistListings = (ids: ObjectId[]) => listings().find({ _id: { $in: ids } }).toArray();
 
-export const userModel = { findById, update, syncSeller, findMany, activity, wishlistIds, addToWishlist, removeFromWishlist, wishlistListings };
+async function sellerStats(sellerId: ObjectId) {
+  const [live, sold] = await Promise.all([
+    listings().countDocuments({ sellerId, status: { $in: ["approved", "active"] } }),
+    orders().countDocuments({ sellerId, status: "delivered" }),
+  ]);
+  return { liveListings: live, completedSales: sold };
+}
+
+export const userModel = { sellerStats, findById, update, syncSeller, findMany, activity, wishlistIds, addToWishlist, removeFromWishlist, wishlistListings };
