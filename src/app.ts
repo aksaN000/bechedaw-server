@@ -12,6 +12,7 @@ import { notificationRoutes } from "./module/notification/route.js";
 import { orderRoutes } from "./module/order/route.js";
 import { paymentRoutes } from "./module/payment/route.js";
 import { reviewRoutes } from "./module/review/route.js";
+import { uploadRoutes } from "./module/upload/route.js";
 import { applicationRoutes } from "./module/sellerApplication/route.js";
 import { userRoutes } from "./module/user/route.js";
 
@@ -19,6 +20,7 @@ const app = express();
 app.set("trust proxy", 1);
 
 app.use(cors({ origin: clientOrigins() }));
+app.use("/uploads", uploadRoutes);
 app.use(
   express.json({
     limit: "200kb",
