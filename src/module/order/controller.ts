@@ -161,11 +161,11 @@ async function shipOrder(req: Request, res: Response) {
 
 async function deliverOrder(req: Request, res: Response) {
   const { order, side } = await loadOrder(req);
-  if (side === "seller") throw new AppError(403, "The buyer confirms when the item arrives");
-  const data = await orderModel.transition(order._id, { status: "shipped" }, { status: "delivered" }, { status: "delivered", at: new Date(), note: side === "buyer" ? "The buyer received the item" : "An admin marked the order delivered" });
+  const note = { buyer: "The buyer received the item", seller: "The seller confirmed delivery", admin: "An admin marked the order delivered" }[side];
+  const data = await orderModel.transition(order._id, { status: "shipped" }, { status: "delivered" }, { status: "delivered", at: new Date(), note });
   if (!data) throw new AppError(409, "Only shipped orders can be marked delivered");
   await Promise.all([
-    notificationModel.notify(order.sellerId, "order_delivered", `"${order.listing.title}" was delivered. The sale is complete.`, orderService.orderLink(order, "seller")),
+    side !== "seller" && notificationModel.notify(order.sellerId, "order_delivered", `"${order.listing.title}" was delivered. The sale is complete.`, orderService.orderLink(order, "seller")),
     notificationModel.notify(order.buyerId, "review_prompt", `How was "${order.listing.title}"? Leave a review for the seller.`, orderService.orderLink(order, "buyer")),
   ]);
   sendResponse(res, { message: "Marked as delivered", data });
