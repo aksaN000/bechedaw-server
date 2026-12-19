@@ -1,0 +1,30 @@
+import cors from "cors";
+import express from "express";
+import { clientOrigins } from "./config/env.js";
+import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import { notFound } from "./middleware/notFound.js";
+
+const app = express();
+app.set("trust proxy", 1);
+
+app.use(cors({ origin: clientOrigins() }));
+app.use(
+  express.json({
+    limit: "200kb",
+    verify: (req, _res, buffer) => {
+      (req as express.Request & { rawBody?: Buffer }).rawBody = buffer;
+    },
+  }),
+);
+
+app.get("/", (_req, res) => {
+  res.json({ success: true, message: "Bechedaw API is running", data: null });
+});
+
+app.use(databaseMiddleware);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
