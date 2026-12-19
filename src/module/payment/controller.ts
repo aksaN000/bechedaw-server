@@ -31,6 +31,15 @@ async function closeExpired(session: Stripe.Checkout.Session) {
   if (done) await orderModel.releaseListing(order.listingId, order.buyerId);
 }
 
+async function markFailed(session: Stripe.Checkout.Session) {
+  const order = await orderModel.findBySession(session.id);
+  if (!order || order.paymentStatus !== "unpaid") return;
+  const transactionId = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? session.id);
+  await paymentModel.record({ orderId: order._id, buyerId: order.buyerId, sellerId: order.sellerId, listingTitle: order.listing.title, transactionId, amount: order.amount, method: session.payment_method_types?.[0] ?? "card", status: "failed", gatewayResponse: { sessionId: session.id, paymentStatus: session.payment_status }, createdAt: new Date() });
+  const done = await orderModel.transition(order._id, { paymentStatus: "unpaid" }, { status: "cancelled", paymentStatus: "failed", holdUntil: null, cancelReason: "The payment did not go through" }, { status: "cancelled", at: new Date(), note: "The payment failed" });
+  if (done) await orderModel.releaseListing(order.listingId, order.buyerId);
+}
+
 async function webhook(req: Request, res: Response) {
   const secret = env.stripeWebhookSecret();
   if (!secret) throw new AppError(503, "The Stripe webhook is not set up on this server");
@@ -45,6 +54,7 @@ async function webhook(req: Request, res: Response) {
   }
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") await confirmPaidSession(event.data.object);
   if (event.type === "checkout.session.expired") await closeExpired(event.data.object);
+  if (event.type === "checkout.session.async_payment_failed") await markFailed(event.data.object);
   res.json({ received: true });
 }
 
