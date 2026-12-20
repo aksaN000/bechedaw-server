@@ -2,9 +2,9 @@
 
 REST API for [Bechedaw.com](https://github.com/aksaN000/bechedaw-client), a community marketplace for pre-owned goods in Bangladesh. It handles listings with server-side search, seller verification, checkout with Stripe, orders, reviews, notifications, role-based analytics and the Bechedaw Assistant.
 
-**Live site:** added after deployment
+**Live site:** https://bechedaw-bd.vercel.app
 
-**Live API:** added after deployment
+**Live API:** https://bechedaw-bd-api.vercel.app
 
 ## Tech stack
 
