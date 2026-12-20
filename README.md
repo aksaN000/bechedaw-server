@@ -161,6 +161,10 @@ All dashboard numbers come from aggregation pipelines in `src/module/analytics/m
 
 The API key stays on the server, and the endpoint is rate limited to 20 questions per 10 minutes.
 
+## Tests
+
+`npm test` runs the unit tests in `tests/` with Node's built-in test runner: paging, slugs, search escaping, id checks, the listing rules (price floor, one to six photos, a reason to reject) and the browse filters falling back to safe defaults. CI runs them, along with the typecheck, on every push.
+
 ## Running locally
 
 ```bash
