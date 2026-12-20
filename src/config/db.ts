@@ -30,7 +30,7 @@ export function connectDB() {
   ready ??= (async () => {
     const uri = process.env.MONGODB_URI;
     if (!uri) throw new Error("MONGODB_URI is not set");
-    clientPromise ??= new MongoClient(uri, { maxPoolSize: 10 }).connect();
+    clientPromise ??= new MongoClient(uri, { maxPoolSize: 10, maxIdleTimeMS: 30_000 }).connect();
     const client = await clientPromise;
     const database = client.db(process.env.DB_NAME ?? "bechedaw");
     db = database;
