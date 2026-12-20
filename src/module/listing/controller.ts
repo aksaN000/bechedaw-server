@@ -72,14 +72,18 @@ async function getListing(req: Request, res: Response) {
   const mine = listing && req.user && (String(listing.sellerId) === req.user.id || req.user.role === "admin");
   const visible = listing && !listing.sellerBanned && ["approved", "active", "sold"].includes(listing.status);
   if (!listing || (!visible && !mine)) throw new AppError(404, "This listing could not be found");
-  if (!mine) await listingModel.addView(id);
-  const [seller, score] = await Promise.all([listingModel.findSeller(listing.sellerId), reviewModel.sellerScore(listing.sellerId)]);
+  const [seller, score, related] = await Promise.all([
+    listingModel.findSeller(listing.sellerId),
+    reviewModel.sellerScore(listing.sellerId),
+    listingModel.related(listing),
+    mine ? null : listingModel.addView(id),
+  ]);
   sendResponse(res, {
     message: "Listing",
     data: {
       ...listing,
       sellerInfo: seller ? { _id: String(seller._id), name: seller.name, businessName: seller.businessName ?? null, image: seller.profileImage ?? null, memberSince: seller.createdAt, rating: score.average, reviews: score.count } : null,
-      related: await listingModel.related(listing),
+      related,
     },
   });
 }
