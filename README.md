@@ -1,10 +1,29 @@
 # Bechedaw.com API
 
+[![CI](https://github.com/aksaN000/bechedaw-server/actions/workflows/ci.yml/badge.svg)](https://github.com/aksaN000/bechedaw-server/actions/workflows/ci.yml)
+
 REST API for [Bechedaw.com](https://github.com/aksaN000/bechedaw-client), a community marketplace for pre-owned goods in Bangladesh. It handles listings with server-side search, seller verification, checkout with Stripe, orders, reviews, notifications, role-based analytics and the Bechedaw Assistant.
 
 **Live site:** https://bechedaw-bd.vercel.app
 
 **Live API:** https://bechedaw-bd-api.vercel.app
+
+## Architecture
+
+```mermaid
+flowchart LR
+  user([Browser]) --> site["Next.js site<br/>Vercel, Mumbai"]
+  site -- "Better Auth sessions<br/>and Google sign-in" --> db[("MongoDB Atlas")]
+  site -- "REST with a short-lived JWT" --> api["Express API<br/>Vercel, Mumbai"]
+  api -- "verifies the JWT with<br/>the site's public keys" --> site
+  api --> db
+  api -- "Checkout and refunds" --> stripe["Stripe"]
+  stripe -- "webhook confirms payment" --> api
+  api -- "assistant with<br/>listing search tools" --> gemini["Google Gemini"]
+  api -- "photo uploads" --> imgbb["imgbb"]
+```
+
+The site signs people in with Better Auth and hands the browser a short-lived JWT. The API checks that token against the site's public keys, so the two apps never share a secret. A payment only counts once the Stripe webhook (or a server-side check of the session) confirms it, and the assistant can only name listings its search tool actually returned.
 
 ## Tech stack
 
@@ -69,6 +88,11 @@ Statuses follow the brief: orders `pending | confirmed | shipped | delivered | c
 
 ## Endpoints
 
+Every route the site uses, with who can call it.
+
+<details>
+<summary>Show all 43 endpoints</summary>
+
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | GET | `/listings` | public | Live listings with `search` (title and description), `category`, `condition`, `location`, `minPrice`, `maxPrice`, `featured`, `seller`, `sort` (`newest`, `price-asc`, `price-desc`, `popular`), `page`, `limit` |
@@ -114,6 +138,8 @@ Statuses follow the brief: orders `pending | confirmed | shipped | delivered | c
 | GET, PATCH | `/notifications`, `/notifications/read` | logged in | Notifications and mark all read |
 | POST | `/assistant` | public, rate limited | Ask the Bechedaw Assistant |
 | POST | `/uploads/image` | public, rate limited | Upload an image to imgbb and get its URL |
+
+</details>
 
 Every response has the shape `{ success, message, data }`. Validation errors also include `errors: [{ field, message }]`.
 
