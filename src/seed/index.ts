@@ -21,7 +21,7 @@ const between = (min: number, max: number) => min + Math.floor(random() * (max -
 const DAY = 86_400_000;
 const daysAgo = (days: number, hour = between(9, 21)) => new Date(Date.now() - days * DAY - hour * 3_600_000 + between(0, 59) * 60_000);
 const emailOf = (name: string) => `${name.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`;
-const avatar = (name: string) => `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(name)}&backgroundColor=0e5a43&textColor=f2a900`;
+const avatar = (name: string) => `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(name)}&backgroundColor=2e3287&textColor=f58fb0`;
 
 function priceFor(category: string, condition: Condition) {
   const [min, max] = PRICE_RANGE[category];
