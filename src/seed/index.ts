@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { ObjectId } from "mongodb";
-import { closeDB, connectDB } from "../config/db.js";
+import { closeDB, connectDB, ensureIndexes } from "../config/db.js";
 import type { CategoryDoc, Condition, ListingDoc, OrderDoc, OrderEvent, PaymentDoc, ReviewDoc, SellerApplicationDoc, UserDoc } from "../types/index.js";
 import { BUYERS, CATEGORIES, CLOSERS, DEMO_EMAILS, ITEM_FACTS, KEEP_LIVE, LOCATIONS, NOTES, OPENERS, PENDING_SELLERS, PRICE_RANGE, REJECTED_SELLER, REVIEW_TEXT, SELLERS } from "./data.js";
 
@@ -38,6 +38,7 @@ function describe(photo: Photo, condition: Condition) {
 
 async function main() {
   const db = await connectDB();
+  await ensureIndexes(db);
   const c = <T extends { _id: ObjectId }>(name: string) => db.collection<T>(name);
 
   const seedUsers = await c<UserDoc>("users").find({ seed: true }, { projection: { _id: 1 } }).toArray();

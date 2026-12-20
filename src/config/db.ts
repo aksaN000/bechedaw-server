@@ -4,7 +4,7 @@ let clientPromise: Promise<MongoClient> | null = null;
 let ready: Promise<Db> | null = null;
 let db: Db | null = null;
 
-function ensureIndexes(database: Db) {
+export function ensureIndexes(database: Db) {
   const c = (name: string) => database.collection(name);
   return Promise.all([
     c("categories").createIndex({ name: 1 }, { unique: true }),
@@ -33,7 +33,6 @@ export function connectDB() {
     clientPromise ??= new MongoClient(uri, { maxPoolSize: 10 }).connect();
     const client = await clientPromise;
     const database = client.db(process.env.DB_NAME ?? "bechedaw");
-    await ensureIndexes(database);
     db = database;
     console.log(`MongoDB connected (${database.databaseName})`);
     return database;
