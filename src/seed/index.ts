@@ -144,13 +144,13 @@ async function main() {
     applications.push({ _id: new ObjectId(), userId: demo.pending._id, applicant: { name: demo.pending.name, email: demo.pending.email }, businessName: "Second Shelf", businessDescription: "Good used books and board games from my own collection and friends'.", nidOrDocument: "NID 1996 3021 8840", status: "pending", rejectionReason: null, reviewedBy: null, reviewedAt: null, seed: true, createdAt: daysAgo(2) });
   }
   if (demo.seller) {
-    await c<UserDoc>("users").updateOne({ _id: demo.seller._id }, { $set: { role: "seller", sellerStatus: "approved", sellerSuspended: false, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing." } });
-    applications.push({ _id: new ObjectId(), userId: demo.seller._id, applicant: { name: demo.seller.name, email: demo.seller.email }, businessName: "Demo Seller's Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing.", nidOrDocument: "NID 1993 5512 0937", status: "approved", rejectionReason: null, reviewedBy: admin?._id ?? null, reviewedAt: daysAgo(118), seed: true, createdAt: daysAgo(120) });
+    await c<UserDoc>("users").updateOne({ _id: demo.seller._id }, { $set: { role: "seller", sellerStatus: "approved", sellerSuspended: false, businessName: "Sadia's Home Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing." } });
+    applications.push({ _id: new ObjectId(), userId: demo.seller._id, applicant: { name: demo.seller.name, email: demo.seller.email }, businessName: "Sadia's Home Corner", businessDescription: "A tidy mix of things from around the house, all checked before listing.", nidOrDocument: "NID 1993 5512 0937", status: "approved", rejectionReason: null, reviewedBy: admin?._id ?? null, reviewedAt: daysAgo(118), seed: true, createdAt: daysAgo(120) });
   }
   await c<SellerApplicationDoc>("sellerApplications").insertMany(applications);
 
   const shopOwners: UserDoc[] = [...sellers];
-  const demoSeller = demo.seller ? { ...demo.seller, businessName: "Demo Seller's Corner" } : null;
+  const demoSeller = demo.seller ? { ...demo.seller, businessName: "Sadia's Home Corner" } : null;
   const homeFor: Record<string, number> = { electronics: 0, furniture: 1, vehicles: 2, books: 3, fashion: 4, "home-appliances": 5, sports: 6, music: 7, kids: 1 };
   const conditions: Condition[] = ["used", "used", "like-new", "like-new", "new", "refurbished"];
 
