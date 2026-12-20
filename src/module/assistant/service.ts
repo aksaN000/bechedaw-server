@@ -1,4 +1,4 @@
-import type { Content, FunctionDeclaration, GoogleGenAI, Part, Type } from "@google/genai";
+import type { Content, FunctionDeclaration, GenerateContentParameters, GoogleGenAI, Part, Type } from "@google/genai";
 import { ObjectId } from "mongodb";
 import { env } from "../../config/env.js";
 import { CONDITIONS, type ListingDoc } from "../../types/index.js";
@@ -9,6 +9,7 @@ import { assistantModel, type SearchInput } from "./model.js";
 import type { AskInput } from "./validation.js";
 
 const MAX_ROUNDS = 4;
+const FALLBACK_MODEL = "gemini-flash-latest";
 const T = { ARRAY: "ARRAY", NUMBER: "NUMBER", OBJECT: "OBJECT", STRING: "STRING" } as unknown as Record<"ARRAY" | "NUMBER" | "OBJECT" | "STRING", Type>;
 
 let client: GoogleGenAI | null = null;
@@ -20,6 +21,21 @@ async function ai() {
     client = new Client({ apiKey: env.geminiKey(), apiVersion: "v1beta", httpOptions: { timeout: 40_000 } });
   }
   return client;
+}
+
+const overloaded = (error: unknown) => [500, 503].includes((error as { status?: number }).status ?? 0);
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function generate(request: Omit<GenerateContentParameters, "model">) {
+  const models = [env.geminiModel(), env.geminiModel(), FALLBACK_MODEL];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await (await ai()).models.generateContent({ ...request, model: models[attempt] });
+    } catch (error) {
+      if (!overloaded(error) || attempt === models.length - 1) throw error;
+      await pause(700);
+    }
+  }
 }
 
 function friendly(error: unknown): never {
@@ -140,10 +156,8 @@ export async function ask({ messages, listingId }: AskInput) {
   const contents: Content[] = messages.map((message) => ({ role: message.role, parts: [{ text: message.text }] }));
   let text = "";
   try {
-    const model = (await ai()).models;
     for (let round = 0; round < MAX_ROUNDS; round++) {
-      const response = await model.generateContent({
-        model: env.geminiModel(),
+      const response = await generate({
         contents,
         config: { systemInstruction: systemPrompt(categories, context), tools: [{ functionDeclarations: TOOLS }], temperature: 0.5, maxOutputTokens: 700 },
       });
