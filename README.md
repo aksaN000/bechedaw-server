@@ -184,3 +184,7 @@ npm run dev               # http://localhost:5100
 2. Here, run `npm run seed`. It removes earlier sample data (everything marked `seed: true`) and adds 9 categories, 77 listings with real photos, sample sellers and buyers, orders, payments, reviews and seller applications, and links some of them to the demo accounts. Real accounts and orders are never touched.
 
 The listing photos are freely licensed images from Wikimedia Commons, rehosted on imgbb. Authors and licences are listed in `src/seed/photos.json` and on the site's Photo credits page.
+
+## License
+
+[MIT](LICENSE)
